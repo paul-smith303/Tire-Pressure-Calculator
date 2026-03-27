@@ -14,9 +14,11 @@
 }
 * { margin:0; padding:0; box-sizing:border-box; }
 body { font-family:'Source Sans 3',-apple-system,sans-serif; background:var(--light-bg); color:var(--text); line-height:1.5; min-height:100vh; }
+.page-wrap { max-width:800px; margin:0 auto; }
 
 .header { background:linear-gradient(135deg,var(--navy) 0%,var(--navy-dark) 100%); color:#fff; padding:28px 24px 24px; position:relative; overflow:hidden; text-align:center; }
 .header::after { content:""; position:absolute; bottom:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--red) 0%,var(--red) 33%,#fff 33%,#fff 66%,var(--blue) 66%,var(--blue) 100%); }
+.header-inner { max-width:800px; margin:0 auto; position:relative; }
 .header-logo { position:absolute; top:14px; left:16px; }
 .header-logo img { height:60px; width:auto; display:block; }
 .header-subtitle { font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:13px; letter-spacing:2px; text-transform:uppercase; color:var(--blue); margin-bottom:8px; }
@@ -111,13 +113,17 @@ input[type=number]::placeholder { color:#b0bec5; }
 <body>
 
 <div class="header">
-  <div class="header-logo">
-    <img src="https://upload.wikimedia.org/wikipedia/en/thumb/9/97/USA_Triathlon_logo.svg/200px-USA_Triathlon_logo.svg.png" alt="USA Triathlon" onerror="this.style.display='none'">
+  <div class="header-inner">
+    <div class="header-logo">
+      <img src="https://upload.wikimedia.org/wikipedia/en/thumb/9/97/USA_Triathlon_logo.svg/200px-USA_Triathlon_logo.svg.png" alt="USA Triathlon" onerror="this.style.display='none'">
+    </div>
+    <div class="header-subtitle">Athlete Resource</div>
+    <h1>Tire Pressure<br>Calculator</h1>
+    <div class="header-desc">Optimal tire pressure based on your triathlon discipline</div>
   </div>
-  <div class="header-subtitle">Athlete Resource</div>
-  <h1>Tire Pressure<br>Calculator</h1>
-  <div class="header-desc">Optimal tire pressure based on your triathlon discipline</div>
 </div>
+
+<div class="page-wrap">
 
 <!-- TRIATHLON TYPE -->
 <div class="tri-type-wrap">
@@ -480,5 +486,7 @@ function calculate() {
   document.getElementById('results').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 </script>
+</div><!-- /page-wrap -->
+
 </body>
 </html>
