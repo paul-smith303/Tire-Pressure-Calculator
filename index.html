@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USA Triathlon — Tire Pressure Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #003B5C; --navy-dark: #00294a; --blue: #00A3E0; --red: #E4002B;
+  --light-bg: #f0f4f7; --card-bg: #ffffff; --text: #2c3e50; --text-light: #5a6d7e;
+  --border: #dce3ea; --green: #28a745; --amber: #f0ad4e;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Source Sans 3',-apple-system,sans-serif; background:var(--light-bg); color:var(--text); line-height:1.5; min-height:100vh; }
+
+.header { background:linear-gradient(135deg,var(--navy) 0%,var(--navy-dark) 100%); color:#fff; padding:28px 24px 24px; position:relative; overflow:hidden; text-align:center; }
+.header::after { content:""; position:absolute; bottom:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--red) 0%,var(--red) 33%,#fff 33%,#fff 66%,var(--blue) 66%,var(--blue) 100%); }
+.header-logo { position:absolute; top:14px; left:16px; }
+.header-logo img { height:60px; width:auto; display:block; }
+.header-subtitle { font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:13px; letter-spacing:2px; text-transform:uppercase; color:var(--blue); margin-bottom:8px; }
+.header h1 { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:clamp(1.7rem,5vw,2.6rem); text-transform:uppercase; letter-spacing:1px; line-height:1.1; margin-bottom:8px; }
+.header-desc { font-size:14px; color:rgba(255,255,255,.7); }
+
+/* TRI TYPE SELECTOR */
+.tri-type-wrap { padding:16px 16px 0; }
+.tri-type-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.tri-type-btn { display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 8px 10px; border:2px solid var(--border); border-radius:10px; background:#fff; cursor:pointer; transition:all .15s; text-align:center; }
+.tri-type-btn:hover { border-color:var(--navy); background:#f5f9fc; }
+.tri-type-btn.active { border-color:var(--navy); background:#e8f2f9; }
+.tri-type-btn .tri-icon { font-size:22px; line-height:1; }
+.tri-type-btn .tri-label { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:13px; letter-spacing:.8px; text-transform:uppercase; color:var(--navy); }
+.tri-type-btn .tri-sub { font-size:11px; color:var(--text-light); line-height:1.3; }
+.tri-type-btn.active .tri-label { color:var(--navy); }
+
+.section { background:var(--card-bg); border-radius:10px; margin:12px 16px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+.section-header { background:var(--navy); color:#fff; padding:12px 16px; display:flex; align-items:center; gap:10px; }
+.section-header h2 { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:1px; text-transform:uppercase; }
+.section-body { padding:18px 16px; }
+
+.field-label { font-size:12px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--navy); margin-bottom:6px; display:block; }
+.field-label span { font-weight:400; text-transform:none; letter-spacing:0; color:var(--text-light); font-size:12px; }
+input[type=number], select { width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:6px; font-family:'Source Sans 3',sans-serif; font-size:15px; color:var(--text); background:#fff; outline:none; transition:border .15s; }
+input[type=number]:focus, select:focus { border-color:var(--navy); }
+input[type=number]::placeholder { color:#b0bec5; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.field-row { margin-bottom:14px; }
+.field-row:last-child { margin-bottom:0; }
+
+.option-list { display:flex; flex-direction:column; gap:8px; }
+.option-card { display:flex; align-items:center; gap:12px; padding:12px 14px; border:1.5px solid var(--border); border-radius:8px; cursor:pointer; transition:all .15s; background:#fff; }
+.option-card:hover { border-color:var(--navy); background:#f5f9fc; }
+.option-card.selected { border-color:var(--navy); background:#f0f6fb; }
+.option-card input[type=radio] { accent-color:var(--navy); width:17px; height:17px; flex-shrink:0; cursor:pointer; }
+.option-card-text strong { font-size:14px; font-weight:600; color:var(--text); display:block; }
+.option-card-text small { font-size:12px; color:var(--text-light); }
+
+.pill-toggle { display:flex; gap:8px; }
+.pill { flex:1; padding:10px 8px; border:1.5px solid var(--border); border-radius:6px; text-align:center; font-size:13px; font-weight:600; cursor:pointer; transition:all .15s; color:var(--text-light); background:#fafbfc; }
+.pill:hover { border-color:var(--navy); color:var(--navy); }
+.pill.active { background:var(--navy); border-color:var(--navy); color:#fff; }
+
+.divider { height:1px; background:var(--border); margin:14px 0; }
+.err { font-size:12px; color:var(--red); margin-top:4px; display:none; }
+.err.show { display:block; }
+
+.btn-section { padding:4px 16px 16px; }
+.btn-calc { width:100%; padding:16px; background:var(--red); color:#fff; border:none; border-radius:8px; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:17px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; transition:background .15s; }
+.btn-calc:hover { background:#c0001f; }
+
+.results { display:none; }
+.results.show { display:block; }
+.result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+.psi-card { border-radius:8px; padding:18px 12px 14px; text-align:center; border:1.5px solid; }
+.psi-card.front { background:#e8f4fb; border-color:#90cce8; }
+.psi-card.rear  { background:#e8f5e9; border-color:#a5d6a7; }
+.psi-card .tire-lbl { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:4px; }
+.psi-card.front .tire-lbl { color:var(--navy); }
+.psi-card.rear  .tire-lbl { color:#1b5e20; }
+.psi-card .psi-num { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:3rem; line-height:1; }
+.psi-card.front .psi-num { color:var(--navy); }
+.psi-card.rear  .psi-num { color:#1b5e20; }
+.psi-card .psi-unit { font-size:13px; font-weight:600; color:var(--text-light); margin-top:2px; }
+.psi-card .bar-lbl { font-size:12px; color:#90a4ae; margin-top:3px; }
+
+.banner { border-radius:8px; padding:12px 14px; display:flex; gap:12px; align-items:flex-start; margin-bottom:10px; }
+.banner .b-icon { font-size:20px; flex-shrink:0; margin-top:1px; }
+.banner h4 { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:14px; letter-spacing:.5px; text-transform:uppercase; margin-bottom:2px; }
+.banner p { font-size:13px; line-height:1.5; }
+.banner-red    { background:#fff0f0; border:1.5px solid #f5c6cb; }
+.banner-red h4    { color:#7f0000; }
+.banner-yellow { background:#fffde7; border:1.5px solid #ffe082; }
+.banner-yellow h4 { color:#6d4c00; }
+.banner-green  { background:#e8f5e9; border:1.5px solid #a5d6a7; }
+.banner-green h4  { color:#1b5e20; }
+.info-note { background:rgba(0,163,224,.06); border-left:3px solid var(--blue); padding:10px 14px; font-size:13px; color:var(--text); border-radius:0 6px 6px 0; line-height:1.5; margin-top:10px; }
+.info-note strong { color:var(--navy); }
+
+.disclaimer { margin:12px 16px 20px; background:#fff; border-radius:8px; padding:14px 16px; font-size:12px; color:var(--text-light); line-height:1.6; border:1px solid var(--border); }
+.disclaimer strong { color:var(--text); }
+
+@media(max-width:480px) {
+  .grid2 { grid-template-columns:1fr; }
+  .header h1 { font-size:1.7rem; }
+  .psi-card .psi-num { font-size:2.4rem; }
+  .tri-type-btn .tri-sub { display:none; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">
+    <img src="https://upload.wikimedia.org/wikipedia/en/thumb/9/97/USA_Triathlon_logo.svg/200px-USA_Triathlon_logo.svg.png" alt="USA Triathlon" onerror="this.style.display='none'">
+  </div>
+  <div class="header-subtitle">Athlete Resource</div>
+  <h1>Tire Pressure<br>Calculator</h1>
+  <div class="header-desc">Optimal tire pressure based on your triathlon discipline</div>
+</div>
+
+<!-- TRIATHLON TYPE -->
+<div class="tri-type-wrap">
+  <div class="tri-type-grid">
+    <button class="tri-type-btn active" id="tt-road" onclick="setTriType('road')">
+      <span class="tri-icon">🚴</span>
+      <span class="tri-label">Road / TT</span>
+      <span class="tri-sub">Standard &amp; draft-legal tri</span>
+    </button>
+    <button class="tri-type-btn" id="tt-gravel" onclick="setTriType('gravel')">
+      <span class="tri-icon">🪨</span>
+      <span class="tri-label">Gravel Tri</span>
+      <span class="tri-sub">Mixed surface &amp; gravel events</span>
+    </button>
+    <button class="tri-type-btn" id="tt-mtb" onclick="setTriType('mtb')">
+      <span class="tri-icon">🌲</span>
+      <span class="tri-label">Cross / MTB</span>
+      <span class="tri-sub">Off-road triathlon</span>
+    </button>
+  </div>
+</div>
+
+<!-- SYSTEM WEIGHT -->
+<div class="section">
+  <div class="section-header"><span>⚖️</span><h2>System Weight</h2></div>
+  <div class="section-body">
+    <div style="display:flex;gap:10px;align-items:flex-start">
+      <div style="flex:1">
+        <label class="field-label" for="weight">Total system weight <span>(rider + bike + gear)</span></label>
+        <input type="number" id="weight" placeholder="e.g. 165" min="1">
+        <div class="err" id="weight-err">Enter a valid weight (75–450 lbs or 34–205 kg)</div>
+      </div>
+      <div style="margin-top:22px">
+        <div class="pill-toggle">
+          <div class="pill active" id="pill-lbs" onclick="setUnit('lbs')">LBS</div>
+          <div class="pill" id="pill-kg" onclick="setUnit('kg')">KG</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RACE SETUP -->
+<div class="section">
+  <div class="section-header"><span>🏁</span><h2>Race Setup</h2></div>
+  <div class="section-body">
+    <div class="field-row">
+      <label class="field-label" for="speed">Estimated average bike speed <span id="speed-unit-label">(mph)</span></label>
+      <input type="number" id="speed" placeholder="e.g. 22" min="5" max="40" step="0.5">
+      <div class="err" id="speed-err">Enter a speed between 5–40 mph</div>
+      <div class="info-note" id="speed-hint" style="margin-top:8px">
+        <strong>Not sure?</strong> <span id="speed-hint-text">Typical road tri speeds: Sprint 20–24 mph · Olympic 19–22 mph · 70.3 17–21 mph · Ironman 15–19 mph.</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <label class="field-label" style="margin-bottom:8px">Context</label>
+    <div class="option-list" id="ctx-list">
+      <label class="option-card selected" onclick="selectOption('ctx',this,'race')">
+        <input type="radio" name="ctx" checked>
+        <div class="option-card-text"><strong>Race Day</strong><small>Optimal pressure for maximum performance</small></div>
+      </label>
+      <label class="option-card" onclick="selectOption('ctx',this,'training')">
+        <input type="radio" name="ctx">
+        <div class="option-card-text"><strong>Training</strong><small>Conservative pressure for reduced wear and comfort</small></div>
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- COURSE & CONDITIONS -->
+<div class="section">
+  <div class="section-header"><span>🛣️</span><h2>Course &amp; Conditions</h2></div>
+  <div class="section-body">
+    <label class="field-label" for="surface">Road surface</label>
+    <select id="surface">
+      <option value="null" disabled selected>Select surface type</option>
+    </select>
+    <div class="err" id="surface-err">Please select a surface</div>
+  </div>
+</div>
+
+<!-- TIRE SETUP -->
+<div class="section">
+  <div class="section-header"><span>🚴</span><h2>Tire Setup</h2></div>
+  <div class="section-body">
+    <div class="grid2" style="margin-bottom:14px">
+      <div>
+        <label class="field-label" for="tire-width">Tire width <span>(measured)</span></label>
+        <select id="tire-width">
+          <option value="null" disabled selected>Select</option>
+        </select>
+        <div class="err" id="width-err">Select tire width</div>
+      </div>
+      <div>
+        <label class="field-label" for="tire-diam">Wheel diameter</label>
+        <select id="tire-diam">
+          <option value="null" disabled selected>Select</option>
+          <option value="622">700C / 29"</option>
+          <option value="571">650C</option>
+          <option value="584">650B / 27.5"</option>
+          <option value="559">26"</option>
+        </select>
+        <div class="err" id="diam-err">Select wheel diameter</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <label class="field-label" style="margin-bottom:8px">Tire type</label>
+    <div class="option-list" id="tire-list">
+      <label class="option-card selected" onclick="selectOption('tire',this,'high-perf-tubeless-latex')">
+        <input type="radio" name="tire" checked>
+        <div class="option-card-text"><strong>Tubeless or Latex Tube</strong><small>High-performance race tire setup</small></div>
+      </label>
+      <label class="option-card" onclick="selectOption('tire',this,'mid-range-butyl')">
+        <input type="radio" name="tire">
+        <div class="option-card-text"><strong>Butyl Tube</strong><small>Standard training / budget race tube</small></div>
+      </label>
+    </div>
+
+    <div class="divider" id="aero-divider"></div>
+    <div id="aero-section">
+      <label class="field-label" style="margin-bottom:8px">Aero / deep-section wheels?</label>
+      <div class="pill-toggle">
+        <div class="pill active" id="pill-aero-yes" onclick="setPill('aero','yes')">Yes — 40mm+</div>
+        <div class="pill" id="pill-aero-no" onclick="setPill('aero','no')">No / box section</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="btn-section">
+  <button class="btn-calc" onclick="calculate()">Calculate Pressure</button>
+</div>
+
+<!-- RESULTS -->
+<div class="results" id="results">
+  <div class="section">
+    <div class="section-header"><span>📊</span><h2>Your Optimal Pressures</h2></div>
+    <div class="section-body">
+      <div class="result-grid">
+        <div class="psi-card front">
+          <div class="tire-lbl">Front Tire</div>
+          <div class="psi-num" id="front-psi">—</div>
+          <div class="psi-unit">PSI</div>
+          <div class="bar-lbl" id="front-bar"></div>
+        </div>
+        <div class="psi-card rear">
+          <div class="tire-lbl">Rear Tire</div>
+          <div class="psi-num" id="rear-psi">—</div>
+          <div class="psi-unit">PSI</div>
+          <div class="bar-lbl" id="rear-bar"></div>
+        </div>
+      </div>
+      <div id="hookless-warn" class="banner banner-red" style="display:none">
+        <span class="b-icon">⚠️</span>
+        <div><h4>Hookless Rim Warning</h4><p>If running hookless / tubeless straight-side rims, max safe pressure is 72 PSI. Consider a wider tire to reduce pressure.</p></div>
+      </div>
+      <div id="pinch-warn" style="display:none"></div>
+      <div id="all-good" class="banner banner-green" style="display:none">
+        <span class="b-icon">✅</span>
+        <div><h4>No Pinch Flat Risk</h4><p>Your tire width and speed combination are within safe limits for this setup.</p></div>
+      </div>
+      <div id="result-tip" class="info-note" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<div class="disclaimer">
+  <strong>Disclaimer:</strong> This calculator estimates optimal tire pressure based on the SILCA Pro Tire Pressure algorithm. Weight distribution is set per discipline: Road/TT 50/50, Gravel 47/53, Cross/MTB 46.5/53.5. Always verify pressures are within your tire and rim manufacturer's specifications.
+</div>
+
+<script>
+let unit = 'lbs';
+const sel = { ctx:'race', tire:'high-perf-tubeless-latex', aero:'yes' };
+let triType = 'road';
+
+const SURFACES = {
+  road: [
+    { val:'new-pavement',   label:'Premium race tarmac (major events)' },
+    { val:'worn-pavement',  label:'Standard road course' },
+    { val:'poor-pavement',  label:'Rough / chipseal course' },
+    { val:'smooth-training',label:'Smooth training roads' },
+    { val:'mixed-training', label:'Mixed / commuter roads' },
+  ],
+  gravel: [
+    { val:'worn-pavement',  label:'Hardpack gravel / packed dirt' },
+    { val:'cat1-gravel',    label:'Light gravel (well-graded, small stone)' },
+    { val:'cat2-gravel',    label:'Medium gravel (variable surface)' },
+    { val:'cat3-gravel',    label:'Rough gravel / loose stone' },
+    { val:'mixed-training', label:'Mixed paved + gravel' },
+  ],
+  mtb: [
+    { val:'cat2-gravel',    label:'Hardpack trail / fire road' },
+    { val:'cat3-gravel',    label:'Mixed singletrack' },
+    { val:'cat4-gravel',    label:'Loose / technical terrain' },
+    { val:'poor-pavement',  label:'Transition / pavement sections' },
+  ]
+};
+
+const SPEED_HINTS = {
+  road:   'Typical road tri speeds: Sprint 20–24 mph · Olympic 19–22 mph · 70.3 17–21 mph · Ironman 15–19 mph.',
+  gravel: 'Typical gravel tri speeds: 12–18 mph depending on surface and course profile.',
+  mtb:    'Typical cross/MTB tri speeds: 8–14 mph depending on trail conditions.'
+};
+
+const K1_MAP = {
+  'track-outdoor-wood':294, 'new-pavement':261, 'smooth-training':253,
+  'worn-pavement':246.5, 'mixed-training':235, 'poor-pavement':225,
+  'cat1-gravel':235.5, 'cat2-gravel':212.5, 'cat3-gravel':187, 'cat4-gravel':170
+};
+
+const WEIGHT_DIST = {
+  road:   { front:1.0,   rear:1.0 },
+  gravel: { front:0.975, rear:1.02 },
+  mtb:    { front:0.97,  rear:1.03 }
+};
+
+// Populate tire widths based on tri type
+function populateTireWidths() {
+  const ranges = { road:[20,38], gravel:[28,50], mtb:[38,65] };
+  const [mn,mx] = ranges[triType];
+  const s = document.getElementById('tire-width');
+  s.innerHTML = '<option value="null" disabled selected>Select</option>';
+  for(let i=mn;i<=mx;i++){
+    const o=document.createElement('option'); o.value=i; o.text=i+'mm'; s.add(o);
+  }
+}
+
+function populateSurfaces() {
+  const s = document.getElementById('surface');
+  s.innerHTML = '<option value="null" disabled selected>Select surface type</option>';
+  SURFACES[triType].forEach(({val,label}) => {
+    const o=document.createElement('option'); o.value=val; o.text=label; s.add(o);
+  });
+}
+
+function setTriType(type) {
+  triType = type;
+  ['road','gravel','mtb'].forEach(t =>
+    document.getElementById('tt-'+t).classList.toggle('active', t===type));
+  document.getElementById('speed-hint-text').textContent = SPEED_HINTS[type];
+  // Hide aero wheel option for gravel/MTB (not relevant)
+  const showAero = type === 'road';
+  document.getElementById('aero-section').style.display = showAero ? 'block' : 'none';
+  document.getElementById('aero-divider').style.display = showAero ? 'block' : 'none';
+  populateSurfaces();
+  populateTireWidths();
+  document.getElementById('results').classList.remove('show');
+}
+
+// Init
+populateSurfaces();
+populateTireWidths();
+
+function setUnit(u) {
+  unit=u;
+  document.getElementById('pill-lbs').classList.toggle('active',u==='lbs');
+  document.getElementById('pill-kg').classList.toggle('active',u==='kg');
+}
+
+function selectOption(group, el, val) {
+  const listId = {ctx:'ctx-list',tire:'tire-list'}[group];
+  document.querySelectorAll('#'+listId+' .option-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  sel[group]=val;
+}
+
+function setPill(group, val) {
+  sel[group]=val;
+  document.getElementById('pill-aero-yes').classList.toggle('active',val==='yes');
+  document.getElementById('pill-aero-no').classList.toggle('active',val==='no');
+}
+
+function calcCPP(K,w,d) {
+  const num=((-0.00006*(w**3))+(0.0079*(w**2))-(0.4102*w)+12.725)*-226.44;
+  const denom=(((((-0.5*9.81)/(K*(20/w)))+(w+(d/2)))**2)-((w+(d/2))**2));
+  return num/denom;
+}
+
+function calcSpeedCoeff(s) {
+  const y0=10,x0=0.97,y1=33,x1=1.03;
+  return ((x1*s)-(x1*y0)-(x0*s)+(x0*y0)+(y1*x0)-(x0*y0))/(y1-y0);
+}
+
+function roundHalf(n){ return Math.round(n*2)/2; }
+function round1(n){ return Math.round(n*10)/10; }
+
+function calculate() {
+  ['weight-err','speed-err','surface-err','width-err','diam-err'].forEach(id=>
+    document.getElementById(id).classList.remove('show'));
+
+  let valid=true;
+  const rawW=Number(document.getElementById('weight').value);
+  const wKg=unit==='lbs'?rawW*0.453592:rawW;
+  if(!rawW||rawW<=0||wKg<34||wKg>205){ document.getElementById('weight-err').classList.add('show'); valid=false; }
+
+  const speed=Number(document.getElementById('speed').value);
+  if(!speed||speed<5||speed>40){ document.getElementById('speed-err').classList.add('show'); valid=false; }
+
+  const surface=document.getElementById('surface').value;
+  if(!surface||surface==='null'){ document.getElementById('surface-err').classList.add('show'); valid=false; }
+
+  const tireW=document.getElementById('tire-width').value;
+  if(!tireW||tireW==='null'){ document.getElementById('width-err').classList.add('show'); valid=false; }
+
+  const tireD=document.getElementById('tire-diam').value;
+  if(!tireD||tireD==='null'){ document.getElementById('diam-err').classList.add('show'); valid=false; }
+
+  if(!valid) return;
+
+  const K1 = K1_MAP[surface] || 246.5;
+  const K = 0.5*(wKg-50)+K1;
+  const CPP = calcCPP(K,Number(tireW),Number(tireD));
+  const speedCoeff = calcSpeedCoeff(speed);
+  const dist = WEIGHT_DIST[triType];
+  const aeroBump = (triType==='road' && sel.aero==='yes') ? 1.015 : 1.0;
+  const tireCoeff = sel.tire==='high-perf-tubeless-latex' ? 1.0 : 0.94;
+  const ctxMod = sel.ctx==='training' ? 0.95 : 1.0;
+
+  const fPSI = CPP * speedCoeff * dist.front * aeroBump * tireCoeff * ctxMod;
+  const rPSI = CPP * speedCoeff * dist.rear  * aeroBump * tireCoeff * ctxMod;
+
+  // Pinch flat check
+  const sMs=speed*0.44704, w=Number(tireW);
+  const KE=0.5*wKg*(sMs**2);
+  const RE=0.5*(0.8*w)*Math.sqrt(Math.max(0,(K**2)-((0.8*w)**2)));
+  const PF=2*RE-KE;
+
+  document.getElementById('front-psi').textContent=roundHalf(fPSI);
+  document.getElementById('rear-psi').textContent=roundHalf(rPSI);
+  document.getElementById('front-bar').textContent=round1(fPSI*0.0689476)+' BAR';
+  document.getElementById('rear-bar').textContent=round1(rPSI*0.0689476)+' BAR';
+
+  document.getElementById('hookless-warn').style.display=
+    (roundHalf(fPSI)>70||roundHalf(rPSI)>70)?'flex':'none';
+
+  const pw=document.getElementById('pinch-warn');
+  const ag=document.getElementById('all-good');
+  if(PF<-500){
+    pw.style.display='block'; ag.style.display='none';
+    pw.innerHTML=`<div class="banner banner-red"><span class="b-icon">⚠️</span><div><h4>Extreme Pinch Flat Risk</h4><p>At ${speed} mph on this setup, kinetic energy far exceeds rim protection. Strongly consider a wider tire or reduce pressure by 10–15 PSI.</p></div></div>`;
+  } else if(PF<0){
+    pw.style.display='block'; ag.style.display='none';
+    pw.innerHTML=`<div class="banner banner-yellow"><span class="b-icon">⚠️</span><div><h4>Elevated Pinch Flat Risk</h4><p>Your speed and weight push into the risk zone for this tire width. A wider tire (${Math.ceil(w+2)}mm+) would provide better protection.</p></div></div>`;
+  } else {
+    pw.style.display='none'; ag.style.display='flex';
+  }
+
+  const typeLabels={road:'Road/TT',gravel:'Gravel Tri',mtb:'Cross/MTB'};
+  const trainingNote=sel.ctx==='training'?' Training modifier applied (−5%).' :'';
+  const distNote=triType!=='road'?` Weight distribution: ${triType==='gravel'?'47/53':'46.5/53.5'} (front/rear).`:'';
+  const tip=document.getElementById('result-tip');
+  tip.innerHTML=`<strong>${typeLabels[triType]} · ${speed} mph:</strong> Pressures calculated for your selected discipline and conditions.${distNote}${trainingNote}`;
+  tip.style.display='block';
+
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+</script>
+</body>
+</html>
